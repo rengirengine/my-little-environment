@@ -46,7 +46,7 @@ All pins are defined in `config.h`; hence, rewiring is easy.
 - **OLED screen** — cycles between the current readings and their range status.
 - **Persistent memory** — settings and history are written to EEPROM every 30 minutes and restored after a power cut.
 
-Setup & Reproducibility
+## Setup & Reproducibility
 1. In the Arduino IDE, install the Arduino UNO R4 Boards package and the DHT sensor library, Adafruit Unified Sensor, and U8g2 libraries.
 2. Open my_little_environment.ino and enter your WiFi name and password in config.h.
    - For Telegram, create a bot and add its token and your chat ID to config.h.
