@@ -2,16 +2,25 @@
 
 An IoT project on the Arduino UNO R4 WiFi board. It notifies the user if a measured sensor data goes out of desired range chosen by the user. It features a web dashboard server, a Telegram bot, and Google Sheets integration.
 
-## What it does
+Hardware
+The Arduino UNO R4 WiFi reads three sensors every two seconds. A DHT22 measures temperature (°C) and humidity (%), an MQ-135 provides a CO₂ estimate (ppm), and a photoresistor measures brightness.
 
-The board reads four values every 2 seconds:
+The SH1106 I²C OLED cycles through the readings and shows which are in range. The RGB LED shows green when all readings are in range, red when one is outside its range, and blue when the room is dark. Pin assignments are in config.h
 
-- **Temperature** (°C) — DHT22
-- **Humidity** (%) — DHT22
-- **Carbon dioxide** (PPM) — MQ-135, converted from the raw reading with a known formula
-- **Light** (brightness) — LDR
+## Files
 
-Each reading is compared with the corresponding desired range. The RGB LED shows the result at a glance: green when OK, red when a value is out of range, blue when the room is dark. You can also enable a buzzer beep and/or a Telegram message, per reading. The alert fires once when a value first goes out of its range, rather than on every cycle.
+| File | Role |
+|------|------|
+| `my_little_environment.ino` | setup and the main loop |
+| `config.h` | pins, WiFi, tokens, constants |
+| `monitor.h` | shared structs and function declarations |
+| `sensors.cpp` | sensor reading, CO₂ calibration |
+| `alerts.cpp` | range checks, LED, buzzer, notifications |
+| `display.cpp` | OLED drawing |
+| `history.cpp` | clock, rolling history, EEPROM |
+| `network.cpp` | WiFi, Telegram, Google Sheets |
+| `webserver.cpp` | web server and JSON API |
+| `dashboard.cpp` | the dashboard page itself |
 
 ## Circuit
 
@@ -37,45 +46,13 @@ All pins are defined in `config.h`; hence, rewiring is easy.
 - **OLED screen** — cycles between the current readings and their range status.
 - **Persistent memory** — settings and history are written to EEPROM every 30 minutes and restored after a power cut.
 
-## History
-
-Three rolling series at different zoom levels, each in a ring buffer (the oldest sample gets overwritten, so memory use never grows):
-
-| Series | Sample every | Covers |
-|--------|--------------|--------|
-| Hour | 1 minute | last hour |
-| Day | 15 minutes | last day |
-| Week | 2 hours | last week |
-
-## Files
-
-| File | Role |
-|------|------|
-| `my_little_environment.ino` | setup and the main loop |
-| `config.h` | pins, WiFi, tokens, constants |
-| `monitor.h` | shared structs and function declarations |
-| `sensors.cpp` | sensor reading, CO₂ calibration |
-| `alerts.cpp` | range checks, LED, buzzer, notifications |
-| `display.cpp` | OLED drawing |
-| `history.cpp` | clock, rolling history, EEPROM |
-| `network.cpp` | WiFi, Telegram, Google Sheets |
-| `webserver.cpp` | web server and JSON API |
-| `dashboard.cpp` | the dashboard page itself |
-
-## Reproducibility
-
-1. Install the *Arduino UNO R4 Boards* package, plus the *DHT sensor library* (with *Adafruit Unified Sensor*) and *U8g2*.
-2. Open `my_little_environment.ino` in the Arduino IDE.
-3. Edit `config.h`: enter your WiFi name and password. Optionally add your Telegram bot token, chat id, and Google Sheets webapp link.
-4. Select *Arduino UNO R4 WiFi* and press **Upload**.
-5. Open the Serial Monitor at **115200** baud. After connecting, the board prints `Dashboard: http://192.168.x.x`.
-
-On first boot the device warms up for 180 seconds and calibrates the gas sensor After a restart with saved state, the warm-up shrinks to 20 seconds.
-
-### Telegram and Sheets setup
-
-- **Telegram:** instantiate a bot, put its token and your chat id.
-- **Google Sheets:** make a sheet, open *Extensions/Apps Script*, write a short script that reads the URL parameters and appends a row, deploy it as a web app, and copy the `/exec` link into `SHEETS_PATH`.
-
-
-by Burak Can Arikan
+Setup & Reproducibility
+1. In the Arduino IDE, install the Arduino UNO R4 Boards package and the DHT sensor library, Adafruit Unified Sensor, and U8g2 libraries.
+2. Open my_little_environment.ino and enter your WiFi name and password in config.h.
+   - For Telegram, create a bot and add its token and your chat ID to config.h.
+   - For Google Sheets, deploy an Apps Script web app that appends the incoming readings to a sheet using the URL parameters. Set SHEETS_PATH to its /exec URL. The board sends readings every five minutes.
+3. Select Arduino UNO R4 WiFi and upload the sketch. Open the Serial Monitor at 115200 baud, then open the dashboard address it prints.
+On first boot, the MQ-135 warms up for three minutes before fresh-air calibration. On restart with saved state, warm-up takes 20 seconds. In Telegram, use /calibrate to repeat calibration in fresh air, /status for current readings, or /help for the command list.
+Dashboard and history
+The dashboard polls /api every few seconds. Choose a preset or custom time window to plot readings. A dashed line marks the average over the selected window.
+History buffers overwrite its oldest sample when they are full. The board saves settings and history to EEPROM every 30 minutes and restores the last save on startup.
