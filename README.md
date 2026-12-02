@@ -3,9 +3,9 @@
 An IoT project on the Arduino UNO R4 WiFi board. It notifies the user if a measured sensor data goes out of desired range chosen by the user. It features a web dashboard server, a Telegram bot, and Google Sheets integration.
 
 Hardware
-The Arduino UNO R4 WiFi reads three sensors every two seconds. A DHT22 measures temperature (°C) and humidity (%), an MQ-135 provides a CO₂ estimate (ppm), and a photoresistor measures brightness.
+The Arduino UNO R4 WiFi reads three sensors every two seconds. A DHT22 measures temperature (°C) and humidity (%), an MQ-135 provides a carbon dioxide estimate (ppm), and a photoresistor measures brightness.
 
-The SH1106 I²C OLED cycles through the readings and shows which are in range. The RGB LED shows green when all readings are in range, red when one is outside its range, and blue when the room is dark. Pin assignments are in config.h
+The SH1106 I2C OLED cycles through the readings and shows which are in range. The RGB LED shows green when all readings are in range, red when one is outside its range, and blue when the room is dark. Pin assignments are in config.h
 
 ## Files
 
