@@ -2,6 +2,7 @@
 #include <Arduino.h>
 #include "config.h"
 
+// Indices into readings[] and series[].
 enum { TEMP, HUMID, CO2, LIGHT, READING_COUNT };
 enum { HOUR, DAY, WEEK, SERIES_COUNT };
 
@@ -15,6 +16,7 @@ struct Reading {
   float value;
 };
 
+// Ring buffer of samples at a fixed interval; head is the next slot to write.
 struct Series {
   int capacity;
   unsigned long intervalMs;
@@ -25,6 +27,7 @@ struct Series {
   unsigned long lastSampleMs;
 };
 
+// Everything the user can change on the dashboard, saved to EEPROM.
 struct Settings {
   float tempCool, tempWarm;
   float humidDry, humidHumid;

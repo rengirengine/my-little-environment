@@ -1,58 +1,52 @@
 # My Little Environment
 
-An IoT project on the Arduino UNO R4 WiFi board. It notifies the user if a measured sensor data goes out of desired range chosen by the user. It features a web dashboard server, a Telegram bot, and Google Sheets integration.
+An indoor climate monitor on the Arduino UNO R4 WiFi, built for the Embedded Software for IoT course (2025/26). It measures temperature, humidity, a CO₂ estimate and the light level, and it sends a notification when a reading leaves the range set by the user. The readings appear on a small OLED screen and on a web dashboard served by the board itself.
 
-Hardware
-The Arduino UNO R4 WiFi reads three sensors every two seconds. A DHT22 measures temperature (°C) and humidity (%), an MQ-135 provides a carbon dioxide estimate (ppm), and a photoresistor measures brightness.
-
-The SH1106 I2C OLED cycles through the readings and shows which are in range. The RGB LED shows green when all readings are in range, red when one is outside its range, and blue when the room is dark. Pin assignments are in config.h
-
-## Files
-
-| File | Role |
-|------|------|
-| `my_little_environment.ino` | setup and the main loop |
-| `config.h` | pins, WiFi, tokens, constants |
-| `monitor.h` | shared structs and function declarations |
-| `sensors.cpp` | sensor reading, CO₂ calibration |
-| `alerts.cpp` | range checks, LED, buzzer, notifications |
-| `display.cpp` | OLED drawing |
-| `history.cpp` | clock, rolling history, EEPROM |
-| `network.cpp` | WiFi, Telegram, Google Sheets |
-| `webserver.cpp` | web server and JSON API |
-| `dashboard.cpp` | the dashboard page itself |
-
-## Circuit
+## Hardware
 
 ![Circuit diagram](circuit_diagram.jpg)
 
-| Part | Job |
-|------|-----|
-| Arduino UNO R4 WiFi | runs everything |
-| DHT22 | temperature and humidity |
-| MQ-135 gas sensor | air quality / CO₂ estimate |
-| LDR (photoresistor) | light level |
-| SH1106 OLED (I²C) | shows readings |
-| RGB LED | status color (green / red / blue) |
+| Part | Purpose |
+|---|---|
+| Arduino UNO R4 WiFi | runs everything, including the web server |
+| DHT22 | temperature (°C) and relative humidity (%) |
+| MQ-135 gas sensor | CO₂ estimate in ppm |
+| Photoresistor (LDR) | light level |
+| SH1106 OLED, I²C | current readings and their range status |
+| RGB LED | green when everything is in range, red when a reading is out of range, blue in the dark |
 | Buzzer | sound alert |
 
-All pins are defined in `config.h`; hence, rewiring is easy.
+The sensors are read every two seconds. All pin assignments are in `config.h`.
 
-## Connected features
+## Features
 
-- **Web dashboard** — open `http://<device-ip>` in a browser. Live values, history graphs (last hour / day / week or a custom window, with the average as a dashed line), inputs for the desired ranges, and checkboxes for buzzer/Telegram per reading. The page polls `/api` every few seconds.
-- **Telegram bot** — send `/status` for the current readings, `/calibrate` to redo the fresh-air calibration of MQ135, `/help` for the command list. Alerts are automatically sent to chat.
-- **Google Sheets** — readings are sent every 5 minutesviato an Apps Script web app.
-- **OLED screen** — cycles between the current readings and their range status.
-- **Persistent memory** — settings and history are written to EEPROM every 30 minutes and restored after a power cut.
+The web dashboard at `http://<device-ip>` shows the current values and plots their history for the last hour, day or week, or for a custom time window, with the average of the window as a dashed line. It also has the inputs for the allowed ranges and, for each reading, switches for the buzzer and Telegram alerts. The page polls a small JSON API on the board every few seconds.
 
-## Setup & Reproducibility
-1. In the Arduino IDE, install the Arduino UNO R4 Boards package and the DHT sensor library, Adafruit Unified Sensor, and U8g2 libraries.
-2. Open my_little_environment.ino and enter your WiFi name and password in config.h.
-   - For Telegram, create a bot and add its token and your chat ID to config.h.
-   - For Google Sheets, deploy an Apps Script web app that appends the incoming readings to a sheet using the URL parameters. Set SHEETS_PATH to its /exec URL. The board sends readings every five minutes.
-3. Select Arduino UNO R4 WiFi and upload the sketch. Open the Serial Monitor at 115200 baud, then open the dashboard address it prints.
-On first boot, the MQ-135 warms up for three minutes before fresh-air calibration. On restart with saved state, warm-up takes 20 seconds. In Telegram, use /calibrate to repeat calibration in fresh air, /status for current readings, or /help for the command list.
-Dashboard and history
-The dashboard polls /api every few seconds. Choose a preset or custom time window to plot readings. A dashed line marks the average over the selected window.
-History buffers overwrite its oldest sample when they are full. The board saves settings and history to EEPROM every 30 minutes and restores the last save on startup.
+A Telegram bot sends an alert when a watched reading leaves its range and answers three commands: `/status` for the current readings, `/calibrate` to repeat the fresh-air calibration of the MQ-135, and `/help`. Every five minutes the board also sends the readings to a Google Apps Script web app, which appends them to a spreadsheet.
+
+The history is kept in three ring buffers: the last hour at one-minute intervals, the last day at 15 minutes and the last week at two hours. Settings and history are written to the EEPROM every 30 minutes and restored after a power cut.
+
+## Setup
+
+1. In the Arduino IDE, install the Arduino UNO R4 Boards package and the libraries DHT sensor library, Adafruit Unified Sensor and U8g2.
+2. Enter the WiFi name and password in `config.h`. For Telegram, create a bot and add its token and your chat ID. For Google Sheets, deploy an Apps Script web app that appends the URL parameters `temp`, `humid`, `co2` and `light` to a sheet, and set `SHEETS_PATH` to its `/exec` URL.
+3. Select the Arduino UNO R4 WiFi board and upload `my_little_environment.ino`. The Serial Monitor (115200 baud) prints the address of the dashboard.
+
+On the first boot the MQ-135 warms up for three minutes and is then calibrated in fresh air, assuming 415 ppm of CO₂. After a restart with saved state the warm-up takes 20 seconds and the saved calibration is used.
+
+## Code
+
+| File | Contents |
+|---|---|
+| `my_little_environment.ino` | setup, main loop and the timing of all tasks |
+| `config.h` | pins, credentials and constants |
+| `monitor.h` | shared data structures and function declarations |
+| `sensors.cpp` | sensor reading and the CO₂ calibration |
+| `alerts.cpp` | range checks, LED, buzzer and notifications |
+| `display.cpp` | OLED screens |
+| `history.cpp` | clock, ring buffers and EEPROM storage |
+| `network.cpp` | WiFi, Telegram and Google Sheets |
+| `webserver.cpp` | HTTP server and JSON API |
+| `dashboard.cpp` | the dashboard page |
+
+`presentation.pdf` contains the slides of the project presentation.

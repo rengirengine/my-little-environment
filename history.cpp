@@ -2,8 +2,12 @@
 #include <EEPROM.h>
 #include <WiFiS3.h>
 
+// "ENV6" in ASCII. Change it whenever the saved layout changes, so that old
+// EEPROM contents are ignored instead of being read with the wrong layout.
 static const uint32_t STATE_SIGNATURE = 0x454E5636UL;
 
+// Unix time from the network time fetched by syncClock() plus millis(), or 0
+// before the first successful sync.
 unsigned long clockNow() {
   return bootEpoch ? bootEpoch + millis() / 1000UL : 0;
 }
@@ -35,6 +39,8 @@ void recordSample(int s) {
   if (sr.fill < sr.capacity) sr.fill++;
 }
 
+// The finest history that covers the window from `from` until now, with a
+// small margin.
 int pickSeries(unsigned long from) {
   unsigned long now = clockNow();
   unsigned long span = now > from ? now - from : 0;

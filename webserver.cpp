@@ -38,6 +38,8 @@ static void sendOk(WiFiClient &client) {
   client.stop();
 }
 
+// JSON for the dashboard: current readings, limits, notification state and the
+// history between from and to (Unix seconds, the last 24 hours by default).
 static void sendApi(WiFiClient &client, String &req) {
   unsigned long now  = clockNow();
   unsigned long to   = (unsigned long)queryNum(req, "to=", now);

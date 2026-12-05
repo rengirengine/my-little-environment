@@ -66,6 +66,7 @@ static void beep() {
   }
 }
 
+// Readings that are watched and out of range, as one line of text.
 static String alertReason(const bool* watch) {
   String s = "";
   for (int i = 0; i < READING_COUNT; i++) {
@@ -82,6 +83,9 @@ String notifyReason() {
   return alertReason(any);
 }
 
+// The LED is red if any reading is out of range, otherwise blue in the dark
+// and green by day. Buzzer and Telegram react only when a watched reading
+// leaves its range, not on every check while it stays outside.
 void updateAlerts() {
   bool out = !inRange(TEMP) || !inRange(HUMID) || !inRange(CO2);
   if (out)         setLED(255, 0, 0);

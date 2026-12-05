@@ -23,6 +23,8 @@ String ipString() {
   return String(ip[0]) + "." + String(ip[1]) + "." + String(ip[2]) + "." + String(ip[3]);
 }
 
+// Minimal HTTPS GET. The response is read only if capture is set, and the
+// connection is closed afterwards in either case.
 static String httpsGet(const char* host, String path, bool capture) {
   if (WiFi.status() != WL_CONNECTED) return "";
   WiFiSSLClient client;
@@ -75,6 +77,9 @@ static void handleCommand(String command) {
   else sendTelegram("Unknown command. Send /help.");
 }
 
+// Fetches at most one new update from the Bot API and answers it if it comes
+// from CHAT_ID. The response is searched with indexOf instead of a JSON
+// parser, which is enough for the three fields used here.
 void checkTelegram() {
   String response = httpsGet("api.telegram.org",
                              "/bot" + String(BOT_TOKEN) + "/getUpdates?offset=" + String(lastUpdateId + 1) + "&limit=1&timeout=0",
