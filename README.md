@@ -6,6 +6,8 @@ An indoor climate monitor based on the Arduino UNO R4 WiFi. The project was deve
 
 ### Circuit diagram
 
+![Circuit diagram](circuit_diagram.jpg)
+
 Component	Function
 Arduino UNO R4 WiFi	Main controller and host of the web server
 DHT22	Temperature in degrees Celsius and relative humidity in percent
