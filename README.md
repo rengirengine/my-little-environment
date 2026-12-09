@@ -1,10 +1,10 @@
-My Little Environment
+# My Little Environment
 
 An indoor climate monitor based on the Arduino UNO R4 WiFi. The project was developed for the Embedded Software for IoT course in the 2025/26 academic year. Temperature and relative humidity are measured together with the ambient light level and an estimate of the CO2 concentration. Buzzer and Telegram alerts are issued when a reading is outside the range defined by the user. The current readings are shown on an OLED display and on a web dashboard hosted on the board.
 
-Hardware
+## Hardware
 
-Circuit diagram
+### Circuit diagram
 
 Component	Function
 Arduino UNO R4 WiFi	Main controller and host of the web server
@@ -17,7 +17,7 @@ Buzzer	Audible alert
 
 The RGB LED is green while all readings are within range and red when at least one reading is out of range. The LED is blue when the room is dark. The sensors are sampled at two-second intervals. The pin assignments are defined in config.h.
 
-Features
+## Features
 
 Users can view the current values on the web dashboard at http://<device-ip>, together with a plot of their history over the last hour, the last day, the last week or a custom time window. The average over the selected window is drawn as a dashed line. The allowed ranges are also set on the dashboard, where users can enable or disable buzzer and Telegram alerts for individual readings. The displayed values are refreshed every few seconds by polling a JSON API on the board.
 
@@ -27,7 +27,7 @@ The readings are transmitted at five-minute intervals to a Google Apps Script we
 
 The measurement history is stored in ring buffers at a resolution of one minute for the last hour and 15 minutes for the last day. Values from the last week are retained at a resolution of two hours. The settings and the history are saved to the EEPROM every 30 minutes and restored after a power outage.
 
-Setup
+## Setup
 Install the Arduino UNO R4 Boards package, the DHT sensor library, the Adafruit Unified Sensor library and the U8g2 library in the Arduino IDE.
 Enter the name and password of the WiFi network in config.h.
 Create a Telegram bot and add its token together with your chat ID to config.h.
@@ -36,8 +36,8 @@ Select the Arduino UNO R4 WiFi board and upload my_little_environment.ino. Open 
 
 Keep the device in fresh air during the first boot. The MQ-135 is preheated for three minutes and then calibrated at an assumed CO2 concentration of 415 ppm. After a restart with saved data in the EEPROM, the sensor is preheated for 20 seconds and calibrated with the stored values.
 
-Code
-File	Contents
+## Code
+### File	Contents
 my_little_environment.ino	Setup routine and main loop, including the timing of all tasks
 config.h	Configuration constants, including pins and credentials
 monitor.h	Shared data structures and function declarations
