@@ -10,6 +10,8 @@ An indoor climate monitor based on the Arduino UNO R4 WiFi. The project was deve
   <img src="circuit_diagram.jpg" alt="Circuit diagram" width="600">
 </p>
 
+### Circuit diagram description
+
 | Component | Function |
 | --- | --- |
 | Arduino UNO R4 WiFi | Main controller and host of the web server |
