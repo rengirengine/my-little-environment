@@ -1,52 +1,52 @@
-# My Little Environment
+My Little Environment
 
-An indoor climate monitor on the Arduino UNO R4 WiFi, built for the Embedded Software for IoT course (2025/26). It measures temperature, humidity, a CO₂ estimate and the light level, and it sends a notification when a reading leaves the range set by the user. The readings appear on a small OLED screen and on a web dashboard served by the board itself.
+An indoor climate monitor based on the Arduino UNO R4 WiFi. The project was developed for the Embedded Software for IoT course in the 2025/26 academic year. Temperature and relative humidity are measured together with the ambient light level and an estimate of the CO2 concentration. Buzzer and Telegram alerts are issued when a reading is outside the range defined by the user. The current readings are shown on an OLED display and on a web dashboard hosted on the board.
 
-## Hardware
+Hardware
 
-![Circuit diagram](circuit_diagram.jpg)
+Circuit diagram
 
-| Part | Purpose |
-|---|---|
-| Arduino UNO R4 WiFi | runs everything, including the web server |
-| DHT22 | temperature (°C) and relative humidity (%) |
-| MQ-135 gas sensor | CO₂ estimate in ppm |
-| Photoresistor (LDR) | light level |
-| SH1106 OLED, I²C | current readings and their range status |
-| RGB LED | green when everything is in range, red when a reading is out of range, blue in the dark |
-| Buzzer | sound alert |
+Component	Function
+Arduino UNO R4 WiFi	Main controller and host of the web server
+DHT22	Temperature in degrees Celsius and relative humidity in percent
+MQ-135 gas sensor	Estimated CO2 concentration in ppm
+Photoresistor (LDR)	Ambient light level
+SH1106 OLED display (I2C)	Current readings and their range status
+RGB LED	Status indication by color
+Buzzer	Audible alert
 
-The sensors are read every two seconds. All pin assignments are in `config.h`.
+The RGB LED is green while all readings are within range and red when at least one reading is out of range. The LED is blue when the room is dark. The sensors are sampled at two-second intervals. The pin assignments are defined in config.h.
 
-## Features
+Features
 
-The web dashboard at `http://<device-ip>` shows the current values and plots their history for the last hour, day or week, or for a custom time window, with the average of the window as a dashed line. It also has the inputs for the allowed ranges and, for each reading, switches for the buzzer and Telegram alerts. The page polls a small JSON API on the board every few seconds.
+Users can view the current values on the web dashboard at http://<device-ip>, together with a plot of their history over the last hour, the last day, the last week or a custom time window. The average over the selected window is drawn as a dashed line. The allowed ranges are also set on the dashboard, where users can enable or disable buzzer and Telegram alerts for individual readings. The displayed values are refreshed every few seconds by polling a JSON API on the board.
 
-A Telegram bot sends an alert when a watched reading leaves its range and answers three commands: `/status` for the current readings, `/calibrate` to repeat the fresh-air calibration of the MQ-135, and `/help`. Every five minutes the board also sends the readings to a Google Apps Script web app, which appends them to a spreadsheet.
+Through the Telegram bot, users can also request the current readings with /status or recalibrate the MQ-135 in fresh air with /calibrate. The available commands are listed in response to /help.
 
-The history is kept in three ring buffers: the last hour at one-minute intervals, the last day at 15 minutes and the last week at two hours. Settings and history are written to the EEPROM every 30 minutes and restored after a power cut.
+The readings are transmitted at five-minute intervals to a Google Apps Script web app, where they are appended to a spreadsheet.
 
-## Setup
+The measurement history is stored in ring buffers at a resolution of one minute for the last hour and 15 minutes for the last day. Values from the last week are retained at a resolution of two hours. The settings and the history are saved to the EEPROM every 30 minutes and restored after a power outage.
 
-1. In the Arduino IDE, install the Arduino UNO R4 Boards package and the libraries DHT sensor library, Adafruit Unified Sensor and U8g2.
-2. Enter the WiFi name and password in `config.h`. For Telegram, create a bot and add its token and your chat ID. For Google Sheets, deploy an Apps Script web app that appends the URL parameters `temp`, `humid`, `co2` and `light` to a sheet, and set `SHEETS_PATH` to its `/exec` URL.
-3. Select the Arduino UNO R4 WiFi board and upload `my_little_environment.ino`. The Serial Monitor (115200 baud) prints the address of the dashboard.
+Setup
+Install the Arduino UNO R4 Boards package, the DHT sensor library, the Adafruit Unified Sensor library and the U8g2 library in the Arduino IDE.
+Enter the name and password of the WiFi network in config.h.
+Create a Telegram bot and add its token together with your chat ID to config.h.
+Deploy a Google Apps Script web app for appending the URL parameters temp, humid, co2 and light to a sheet. Assign the /exec URL of the deployment to SHEETS_PATH in config.h.
+Select the Arduino UNO R4 WiFi board and upload my_little_environment.ino. Open the Serial Monitor at 115200 baud to read the address of the dashboard.
 
-On the first boot the MQ-135 warms up for three minutes and is then calibrated in fresh air, assuming 415 ppm of CO₂. After a restart with saved state the warm-up takes 20 seconds and the saved calibration is used.
+Keep the device in fresh air during the first boot. The MQ-135 is preheated for three minutes and then calibrated at an assumed CO2 concentration of 415 ppm. After a restart with saved data in the EEPROM, the sensor is preheated for 20 seconds and calibrated with the stored values.
 
-## Code
+Code
+File	Contents
+my_little_environment.ino	Setup routine and main loop, including the timing of all tasks
+config.h	Configuration constants, including pins and credentials
+monitor.h	Shared data structures and function declarations
+sensors.cpp	Sensor readout and CO2 calibration
+alerts.cpp	Range checks, LED control, buzzer control and notifications
+display.cpp	OLED screen layouts
+history.cpp	Timekeeping and data storage in ring buffers and the EEPROM
+network.cpp	WiFi connection and communication with Telegram and Google Sheets
+webserver.cpp	HTTP server and JSON API
+dashboard.cpp	Dashboard page
 
-| File | Contents |
-|---|---|
-| `my_little_environment.ino` | setup, main loop and the timing of all tasks |
-| `config.h` | pins, credentials and constants |
-| `monitor.h` | shared data structures and function declarations |
-| `sensors.cpp` | sensor reading and the CO₂ calibration |
-| `alerts.cpp` | range checks, LED, buzzer and notifications |
-| `display.cpp` | OLED screens |
-| `history.cpp` | clock, ring buffers and EEPROM storage |
-| `network.cpp` | WiFi, Telegram and Google Sheets |
-| `webserver.cpp` | HTTP server and JSON API |
-| `dashboard.cpp` | the dashboard page |
-
-`presentation.pdf` contains the slides of the project presentation.
+The slides of the project presentation are provided in presentation.pdf.
