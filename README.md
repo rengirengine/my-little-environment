@@ -1,6 +1,8 @@
 # My Little Environment
 
-An indoor climate monitor working on the Arduino UNO R4 WiFi board. This project was developed for the Embedded Software for IoT course in the 2025/26 academic year. Temperature and relative humidity are measured together with the ambient light level and an estimate of the CO2 concentration. Readings are displayed on an OLED display and a web dashboard, hosted on the Arduino. When the readings are outside of the range defined by the user, the board issues Telegram alerts.
+An indoor climate monitor working on the Arduino UNO R4 WiFi board. Temperature and relative humidity are measured together with the ambient light level and an estimate of the CO2 concentration. Readings are displayed on an OLED display and a web dashboard, hosted on the Arduino. When the readings are outside of the range defined by the user, the board issues Telegram alerts.
+
+This project was developed for the Embedded Software for IoT course instructed at the University of Trento in the 2025/26 A.Y.
 
 ## Hardware
 
