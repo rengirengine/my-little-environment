@@ -24,7 +24,7 @@ This project was developed for the Embedded Software for IoT course instructed a
 | RGB LED | Status indication by color |
 | Buzzer | Audible alert |
 
-The sensors are sampled at two-second intervals. The LED is set green normally, set red when at least one of the readings is out of range, and set blue in dark environments. The pin assignments are defined in `config.h`.
+The sensors are sampled at two-second intervals. The LED is set green normally, set red when at least one of the readings is out of range, and set blue in dark environments. The pin assignments are in `config.h`.
 
 ## Features
 
