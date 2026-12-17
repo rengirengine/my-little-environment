@@ -46,7 +46,7 @@ Arduino's EEPROM is used to save the settings and the history. The measurements 
 
 Expose your Arduino to fresh air during the first boot. It will take three minutes to preheat the MQ-135 sensor. After restarting, e.g. when you press the reset button, the sensor will be preheated only for 20 seconds.
 
-## Code
+## Files
 
 | File | Contents |
 | --- | --- |
