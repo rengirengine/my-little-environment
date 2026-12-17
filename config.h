@@ -1,6 +1,6 @@
 #pragma once
 
-// Pins on the UNO R4 WiFi.
+// Pins on the Arduino UNO R4 WiFi
 #define DHT_PIN     4
 #define MQ135_PIN   A0
 #define LDR_PIN     A1
