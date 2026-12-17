@@ -2,17 +2,19 @@
 
 Reading readings[READING_COUNT];
 
-// The last hour at 1-minute intervals, the last day at 15 minutes and the
-// last week at 2 hours.
+// The last hour = 1 minute
+// The last day = 15 minutes
+// The last week = 2 hour intervals
 Series series[SERIES_COUNT] = {
   { 60, 60000UL },
   { 96, 900000UL },
   { 84, 7200000UL },
 };
 
-// Defaults: 18-27 C, 35-60 % humidity, 800-1200 ppm CO2, and light below 200
-// counts as night. R0 is overwritten by the first calibration. Only the CO2
-// alert is switched on, both for the buzzer and for Telegram.
+// Defaults:
+// 18-27 C, 35-60 % humidity, 800-1200 ppm CO2, light below 200
+// counts as dark. R0 is overwritten by the first calibration.
+// The CO2 alert is toggled on by default for the buzzer and Telegram.
 Settings settings = {
   18, 27,
   35, 60,
@@ -25,7 +27,7 @@ Settings settings = {
 
 unsigned long bootEpoch = 0;
 
-static const unsigned long SAVE_EVERY = 1800000UL;   // EEPROM save every 30 minutes
+static const unsigned long SAVE_EVERY = 1800000UL;   // save to EEPROM every 30 minutes
 static unsigned long lastRead = 0, lastSave = 0, lastTelegram = 0, lastSheets = 0, lastClockSync = 0;
 
 void setup() {
@@ -51,8 +53,7 @@ void setup() {
 
   bool restored = loadState();
 
-  // The MQ-135 heater needs time to stabilise: three minutes from cold, but
-  // only 20 seconds after a restart, since R0 then comes from the EEPROM.
+  // The MQ-135 is preheated
   int warmupSeconds = restored ? 20 : 180;
   for (int i = warmupSeconds; i > 0; i--) {
     char buf[24];
@@ -75,9 +76,9 @@ void setup() {
   delay(1000);
 }
 
-// Sensors every 2 s, Telegram every 5 s, Google Sheets every 5 minutes. The
-// clock is synchronised once a day, or every 15 s until the first sync works.
-// The subtractions stay correct when millis() wraps around after 49 days.
+// Sensors every 2 s, Telegram every 5 s, Google Sheets every 5 min.
+// The clock is synchronised once in 24h or every 15 s until the first sync works.
+// millis() wraps around after 49 days
 void loop() {
   unsigned long now = millis();
 
