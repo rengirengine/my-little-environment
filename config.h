@@ -9,17 +9,16 @@
 #define LED_G       10
 #define LED_B       11
 
-// Credentials stay empty in the repository; fill them in before uploading.
+// Fill your WIFI and Telegram credentials in before uploading.
 #define WIFI_SSID   ""
 #define WIFI_PASS   ""
 #define BOT_TOKEN   ""
 #define CHAT_ID     ""
 
-// Google Apps Script web app that appends each request to a sheet. Replace
-// SHEETS_PATH with the /exec URL of your deployment.
+// Replace SHEETS_PATH with the /exec URL of your deployment.
 #define SHEETS_HOST "script.google.com"
 #define SHEETS_PATH "https://script.google.com/macros/s/"
 
-const long  TZ_OFFSET_HOURS = 2;      // local time for the display, UTC+2 (CEST)
-const float RL_VALUE        = 10.0;   // load resistor of the MQ-135 module, in kilohms
-const float CO2_BASELINE    = 415.0;  // outdoor CO2 in ppm, assumed during calibration
+const long  TZ_OFFSET_HOURS = 2;      // UTC+2
+const float RL_VALUE        = 10.0;   // load resistor in the MQ-135
+const float CO2_BASELINE    = 415.0;  // outdoor CO2 in ppm (assumed to be) 
