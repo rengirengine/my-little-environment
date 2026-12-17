@@ -70,7 +70,6 @@ static void drawRanges() {
   display.sendBuffer();
 }
 
-// The readings for 11 seconds, then the range status for 5.
 void drawScreen() {
   unsigned long phase = (millis() / 1000) % 16;
   if (phase < 11) drawReadings();
